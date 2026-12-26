@@ -582,6 +582,14 @@ Existing Android tests keep working without code changes. To share tests between
 screens and tests to `commonTest`, replace `onComposeScreen<T>(rule)` with direct instantiation, and run them
 with `runComposeUiTest`.
 
+### AI agent skills
+[`agent-skills`](agent-skills) contains skills for Claude Code, Codex, Antigravity and Amp that write, tag and review UI tests
+by test tag and reusable screens. In Claude Code:
+```
+/plugin install kakao-compose --marketplace KakaoCup/Multiplatform
+```
+See the [skills README](agent-skills/README.md) for the other agents.
+
 ### Contribution Policy
 
 **Kakao Compose Multiplatform** is an open source project, and depends on its users to improve it. We are more than happy to find you interested in taking the project forward.
