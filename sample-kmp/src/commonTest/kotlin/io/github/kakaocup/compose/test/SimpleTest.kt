@@ -13,7 +13,7 @@ class SimpleTest {
     fun simpleTest() = runComposeUiTest {
         setContent { MainScreen() }
 
-        MainActivityScreen(this).apply {
+        MainActivityScreen(this) perform {
             myButton {
                 assertIsDisplayed()
                 assertTextContains("Button 1")

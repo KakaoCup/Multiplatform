@@ -109,7 +109,7 @@ class SimpleTest {
     fun simpleTest() = runComposeUiTest {
         setContent { MainScreen() }
 
-        MainActivityScreen(this).apply {
+        MainActivityScreen(this) perform {
             myButton {
                 assertIsDisplayed()
                 assertTextContains("Button 1")
@@ -280,7 +280,7 @@ val myButton: KNode = child {
 Once you have the `ComposeScreen` and the `KNode` defined, you only have to apply
 the actions or assertions you know from Compose UI test:
 ```kotlin
-MainActivityScreen(this).apply {
+MainActivityScreen(this) perform {
     myButton {
         assertIsDisplayed()
         assertTextContains("Button 1")
@@ -349,7 +349,7 @@ class SomeTest {
     fun test() = runComposeUiTest {
         setContent { MyContent() }
 
-        MyScreen(this).apply {
+        MyScreen(this) perform {
             intercept {
                 onCheck { interaction, assertion -> // Intercept check() call
                     println("$interaction is checking $assertion")
@@ -397,7 +397,7 @@ Two groups of features do not work on iOS.
 The first group is common API that compiles on every platform but throws `UnsupportedOperationException`
 at runtime on iOS, because it needs JVM reflection or Android resources:
 
-* `onComposeScreen<T>()`: instantiate the screen directly instead, `MyScreen(provider).apply { ... }`.
+* `onComposeScreen<T>()`: instantiate the screen directly instead, `MyScreen(provider) perform { ... }`.
 * Resource-id overloads of matchers such as `hasText(R.string.title)` or `hasTestTag(R.string.tag)`:
   iOS has no Android resource ids, so use string literals or Compose Resources there.
 * Custom `BaseNode` subclasses as children via `child<MyNode> { ... }`: on Android the subclass needs a public
