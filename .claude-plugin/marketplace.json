@@ -1,0 +1,12 @@
+{
+  "name": "kakaocup",
+  "description": "Agent skills for KakaoCup libraries",
+  "owner": { "name": "KakaoCup" },
+  "plugins": [
+    {
+      "name": "kakao-compose",
+      "source": "./agent-skills",
+      "description": "Skills for writing, tagging and reviewing Compose UI tests with Kakao Compose."
+    }
+  ]
+}

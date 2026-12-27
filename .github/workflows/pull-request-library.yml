@@ -3,6 +3,7 @@ on:
   pull_request:
     paths-ignore:
       - 'documentation/**'
+      - 'agent-skills/**'
       - 'README.md'
 jobs:
   assemble-debug-apk:

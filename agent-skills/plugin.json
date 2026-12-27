@@ -1,0 +1,9 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "kakao-compose",
+  "version": "0.1.0",
+  "description": "Skills for writing, tagging and reviewing Compose UI tests with Kakao Compose.",
+  "homepage": "https://github.com/KakaoCup/Multiplatform/tree/master/agent-skills",
+  "repository": "https://github.com/KakaoCup/Multiplatform",
+  "license": "Apache-2.0"
+}
