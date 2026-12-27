@@ -27,7 +27,7 @@ Three rules decide the shape of every test:
 
 | Project | Source set | Entry point |
 |---|---|---|
-| Compose Multiplatform | `commonTest` | `runComposeUiTest { setContent { … } }` + `MyScreen(this).apply { … }` |
+| Compose Multiplatform | `commonTest` | `runComposeUiTest { setContent { … } }` + `MyScreen(this) perform { … }` |
 | Android only | `androidTest` | `createComposeRule()` or `createAndroidComposeRule<A>()` + `onComposeScreen<MyScreen>(rule) { … }` |
 
 If Kakao Compose is not set up yet, read [references/setup-and-debugging.md](references/setup-and-debugging.md).
@@ -80,16 +80,30 @@ Read [references/example.md](references/example.md) for a complete feature: UI, 
 
 ### 5. Write the tests
 
+Use the Kakao DSL: open the screen, then each nested screen or node, as a block. Do not use Kotlin's `apply`, `with` or
+`run` for this.
+
 ```kotlin
 @Test
-fun shippingAndBillingAddressesAreIndependent() = runComposeUiTest {
-    setContent { Checkout() }
-    CheckoutScreen(this).apply {
-        shippingAddress.cityField.performTextInput("Sydney")
-        billingAddress.cityField.assertTextContains("")
+fun shippingAndBillingAddressesAreIndependent() {
+    composeTestRule.setContent { Checkout() }
+
+    onComposeScreen<CheckoutScreen>(composeTestRule) {
+        shippingAddress {
+            cityField {
+                performTextInput("Sydney")
+                assertTextContains("Sydney")
+            }
+        }
+        billingAddress {
+            cityField { assertTextContains("") }
+        }
     }
 }
 ```
+
+In `commonTest`, `onComposeScreen` throws on iOS. Open the screen with `perform` instead; the block is the same:
+`CheckoutScreen(this) perform { … }`.
 
 - One behaviour per test, and name it after that behaviour. Every action is followed by an assertion on its result.
 - Render the smallest composable that shows the behaviour, with fake state. Test a reusable screen alone once; in
@@ -110,13 +124,16 @@ Report the screens and tests added, the tags added to production code, and the r
 
 ## Traps
 
-- `MyScreen(this) { … }` does not compile: Kotlin reads the lambda as a constructor argument. Use `.apply { … }`.
-  The same goes for a function that returns a screen, so let it take a block instead.
+- `MyScreen(this) { … }` does not compile: Kotlin reads the lambda as a constructor argument. Use
+  `onComposeScreen<MyScreen>(rule) { … }` or `MyScreen(this) perform { … }`. The same goes for a function that returns a
+  screen, so let it take a block instead.
 - When several nodes match, Kakao silently uses the first one; it does not fail. Scope with `within`.
 - `performClick()` on a node scrolled out of view silently does nothing. Call `performScrollTo()` first; in a lazy list,
   scroll the list with `performScrollToNode`.
 - `hasPosition(n)` on a parent does not scope its children.
 - A dialog, popup or sheet is a separate semantics root, not a child of the screen that opened it. Give it its own screen.
 - A tag inside a `Button` or a `clickable` is invisible in the merged tree. Set `useUnmergedTree = true` on that node only.
+- `onComposeScreen<T>` needs a constructor whose only required parameter is the provider. If there are optional ones, such
+  as `within`, declare `@JvmOverloads constructor(…)`; otherwise it fails at runtime.
 - `KLazyListNode`, `KListNode` and `KakaoComposeTestRule` are Android-only. `onComposeScreen<T>` compiles in `commonTest`
   but throws on iOS. Its import is `io.github.kakaocup.compose.node.element.ComposeScreen.Companion.onComposeScreen`.

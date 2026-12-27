@@ -48,7 +48,7 @@ class CartItemScreen(provider: SemanticsNodeInteractionsProvider, id: String) :
 // In the host screen. performScrollToNode needs @OptIn(ExperimentalTestApi::class).
 fun item(id: String, block: CartItemScreen.() -> Unit) {
     itemList.performScrollToNode(withTestTag(CartItemTestTags.screen(id)))
-    CartItemScreen(provider, id).apply(block)
+    CartItemScreen(provider, id).perform(block)
 }
 ```
 

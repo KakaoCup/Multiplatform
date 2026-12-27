@@ -33,6 +33,8 @@ such as third-party UI that cannot be tagged, add `// ui-test-audit: ignore <rea
 
 - **Isolation:** does each screen cover one piece of functionality, anchored to its own root tag? Split screens that mix
   features. Extract nodes that are declared in more than one screen into a screen that both hosts hold.
+- **DSL style:** screens and nodes are opened as Kakao blocks: `onComposeScreen<T>(rule) { node { … } }`, or
+  `Screen(this) perform { … }` in `commonTest`. Replace `Screen(…).apply { … }`.
 - **Ambiguity:** can a tag match more than one node at once (repeated component, two lists, navigation transition)?
   Kakao then silently uses the first match. Look for `hasPosition`, and scope to a tagged container instead.
 - **False passes:** `assertDoesNotExist()` on a list item that may just be off screen; tests with actions but no

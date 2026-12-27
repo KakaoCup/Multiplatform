@@ -158,7 +158,7 @@ class CheckoutScreen(private val provider: SemanticsNodeInteractionsProvider) :
 
     fun item(id: String, block: CartItemScreen.() -> Unit) {
         itemList.performScrollToNode(withTestTag(CartItemTestTags.screen(id)))
-        CartItemScreen(provider, id).apply(block)
+        CartItemScreen(provider, id).perform(block)
     }
 }
 
@@ -170,9 +170,11 @@ class AddressFormTest {
             var city by remember { mutableStateOf("") }
             AddressForm(city, { city = it })
         }
-        AddressFormScreen(this).apply {
-            cityField.performTextInput("Sydney")
-            cityField.assertTextContains("Sydney")
+        AddressFormScreen(this) perform {
+            cityField {
+                performTextInput("Sydney")
+                assertTextContains("Sydney")
+            }
         }
     }
 }
@@ -182,12 +184,20 @@ class CheckoutTest {
     @Test
     fun shippingAndBillingAddressesAreIndependent() = runComposeUiTest {
         setContent { Checkout(itemIds = listOf("1")) }
-        CheckoutScreen(this).apply {
-            shippingAddress.cityField.performTextInput("Sydney")
-            billingAddress.cityField.performTextInput("Perth")
+        CheckoutScreen(this) perform {
+            shippingAddress {
+                cityField { performTextInput("Sydney") }
+            }
+            billingAddress {
+                cityField { performTextInput("Perth") }
+            }
 
-            shippingAddress.cityField.assertTextContains("Sydney")
-            billingAddress.cityField.assertTextContains("Perth")
+            shippingAddress {
+                cityField { assertTextContains("Sydney") }
+            }
+            billingAddress {
+                cityField { assertTextContains("Perth") }
+            }
         }
     }
 
@@ -195,30 +205,35 @@ class CheckoutTest {
     fun removedItemDisappearsFromTheCart() = runComposeUiTest {
         // One item, so "does not exist" cannot just mean "scrolled out of view".
         setContent { Checkout(itemIds = listOf("7")) }
-        CheckoutScreen(this).apply {
+        CheckoutScreen(this) perform {
             item("7") {
-                title.assertTextEquals("Item 7")
-                removeButton.performClick()
+                title { assertTextEquals("Item 7") }
+                removeButton { performClick() }
             }
         }
-        CartItemScreen(this, "7").assertDoesNotExist()
+        CartItemScreen(this, "7") perform { assertDoesNotExist() }
     }
 
     @Test
     fun itemBelowTheFoldIsReachable() = runComposeUiTest {
         setContent { Checkout(itemIds = List(50) { "$it" }) }
-        CheckoutScreen(this).item("40") { title.assertIsDisplayed() }
+        CheckoutScreen(this) perform {
+            item("40") {
+                title { assertIsDisplayed() }
+            }
+        }
     }
 
     @Test
     fun confirmingTheDialogPlacesTheOrder() = runComposeUiTest {
         setContent { Checkout(itemIds = listOf("1")) }
-        CheckoutScreen(this).apply {
-            placeOrderButton.performClick()
-            confirmOrder.confirmButton.performClick()
-
-            confirmOrder.assertDoesNotExist()
-            statusText.assertTextEquals("placed")
+        CheckoutScreen(this) perform {
+            placeOrderButton { performClick() }
+            confirmOrder {
+                confirmButton { performClick() }
+                assertDoesNotExist()
+            }
+            statusText { assertTextEquals("placed") }
         }
     }
 }
@@ -236,17 +251,29 @@ class CheckoutAndroidTest {
     @Test
     fun confirmingTheDialogPlacesTheOrder() {
         composeTestRule.setContent { Checkout(itemIds = listOf("1")) }
-        CheckoutScreen(composeTestRule).apply {
-            placeOrderButton.performClick()
-            confirmOrder.confirmButton.performClick()
-            statusText.assertTextEquals("placed")
+        onComposeScreen<CheckoutScreen>(composeTestRule) {
+            placeOrderButton { performClick() }
+            confirmOrder {
+                confirmButton { performClick() }
+                assertDoesNotExist()
+            }
+            statusText { assertTextEquals("placed") }
         }
     }
 }
 ```
 
-`onComposeScreen<CheckoutScreen>(composeTestRule) { … }` works too, but only for a class whose constructor takes exactly
-one `SemanticsNodeInteractionsProvider`. `AddressFormScreen` and `CartItemScreen` above must be created directly.
+`onComposeScreen` creates the class by reflection from a constructor that takes only the provider. For a screen with an
+optional `within`, add `@JvmOverloads`:
+
+```kotlin
+class AddressFormScreen @JvmOverloads constructor(
+    provider: SemanticsNodeInteractionsProvider,
+    within: String? = null,
+) : ComposeScreen<AddressFormScreen>(…)
+```
+
+A screen with a required argument, such as `CartItemScreen`, is reached through its host's `item("7") { … }`.
 
 ## A flow through the real app
 
@@ -260,12 +287,16 @@ class CheckoutFlowTest {
 
     @Test
     fun orderCanBePlacedFromTheCatalog() {
-        CatalogScreen(composeTestRule).checkoutButton.performClick()
+        onComposeScreen<CatalogScreen>(composeTestRule) {
+            checkoutButton { performClick() }
+        }
         composeTestRule.waitUntilExactlyOneExists(withTestTag(CheckoutTestTags.Screen), timeoutMillis = 5_000)
-        CheckoutScreen(composeTestRule).apply {
-            placeOrderButton.performClick()
-            confirmOrder.confirmButton.performClick()
-            statusText.assertTextEquals("placed")
+        onComposeScreen<CheckoutScreen>(composeTestRule) {
+            placeOrderButton { performClick() }
+            confirmOrder {
+                confirmButton { performClick() }
+            }
+            statusText { assertTextEquals("placed") }
         }
     }
 }
