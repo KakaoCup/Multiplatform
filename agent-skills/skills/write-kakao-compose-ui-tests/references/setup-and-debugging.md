@@ -57,6 +57,7 @@ onAllNodes(isRoot(), useUnmergedTree = true).printToLog("UI", maxDepth = Int.MAX
 | Tag under another root | Dialog, popup or sheet | A separate screen for it |
 | Tag present, root tag not an ancestor | The node is outside the screen's root | Move the root tag up, or split the screen |
 | Tag present, but a click has no effect | The node is scrolled out of view | `performScrollTo()` first |
+| The node appears a moment later | The UI is still loading | `waitUntil { assertIsDisplayed() }` on the node |
 | Nothing for a list item | Not composed yet | `performScrollToNode` on the list |
 
 Other symptoms:

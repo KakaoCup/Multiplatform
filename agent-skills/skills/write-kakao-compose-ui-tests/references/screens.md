@@ -1,6 +1,6 @@
 # Screen patterns
 
-Contents: composition · repeated screens · scrolling · lists · dialogs · merged semantics · UI you cannot tag · design-system components · where screens live · Android-only nodes
+Contents: composition · repeated screens · scrolling · loading and race conditions · lists · dialogs · merged semantics · UI you cannot tag · design-system components · where screens live · Android-only nodes
 
 ## Composition
 
@@ -28,6 +28,39 @@ submitButton {
 ```
 
 In a lazy container an off-screen node does not exist at all. Scroll the container instead, as below.
+
+## Loading and race conditions
+
+Compose tests already wait for recomposition and animations. They do not wait for work Compose cannot see: network,
+database, or a coroutine on another dispatcher. When a node appears or changes after such work, wait on it.
+
+**Android** (`androidTest`), with `io.github.kakaocup.compose.node.core.waitUntil`:
+
+```kotlin
+onComposeScreen<OrdersScreen>(composeTestRule) {
+    refreshButton { performClick() }
+    orderList {
+        waitUntil(timeoutMillis = 5_000) { assertIsDisplayed() }
+    }
+    loadingIndicator { assertDoesNotExist() }
+}
+```
+
+- It works on any node or whole screen, retries while the block throws `AssertionError`, and fails on timeout.
+- Put only assertions in the block. An action there could run more than once.
+- It needs a screen created with a `ComposeTestRule`, as `onComposeScreen<T>(rule)` does. When the rule comes from
+  `KakaoComposeTestRule`, waiting on a node works, but to wait on the screen itself pass the rule:
+  `waitUntil(composeTestRule) { … }`.
+
+**`commonTest`:** the function above is not available. Use the one from `ComposeUiTest`, inside `runComposeUiTest`:
+
+```kotlin
+waitUntilExactlyOneExists(withTestTag(OrdersTestTags.OrderList), timeoutMillis = 5_000)
+```
+
+Do not add a wait to every step. If the same wait is needed everywhere, make the work visible to the test instead: inject a
+test dispatcher or a fake data source, or register an `IdlingResource`. To test the loading state itself, let the fake
+hold its response until the test has checked the indicator; do not race against a real delay.
 
 ## Lists
 

@@ -290,8 +290,8 @@ class CheckoutFlowTest {
         onComposeScreen<CatalogScreen>(composeTestRule) {
             checkoutButton { performClick() }
         }
-        composeTestRule.waitUntilExactlyOneExists(withTestTag(CheckoutTestTags.Screen), timeoutMillis = 5_000)
         onComposeScreen<CheckoutScreen>(composeTestRule) {
+            waitUntil(timeoutMillis = 5_000) { assertIsDisplayed() } // io.github.kakaocup.compose.node.core.waitUntil
             placeOrderButton { performClick() }
             confirmOrder {
                 confirmButton { performClick() }

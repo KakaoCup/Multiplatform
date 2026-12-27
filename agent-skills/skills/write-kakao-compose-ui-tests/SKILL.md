@@ -109,8 +109,18 @@ In `commonTest`, `onComposeScreen` throws on iOS. Open the screen with `perform`
 - Render the smallest composable that shows the behaviour, with fake state. Test a reusable screen alone once; in
   host tests check only the integration.
 - Take expected text from test data or string resources, not from a second copy of production copy.
-- Wait on a condition, never on time: `waitUntilExactlyOneExists(withTestTag(tag), timeoutMillis = 5_000)`.
-  `Thread.sleep` is not allowed.
+- Where the UI loads data or can race with the test, wait with Kakao's `waitUntil` on the node before you use it:
+
+  ```kotlin
+  statusText {
+      waitUntil(timeoutMillis = 5_000) { assertIsDisplayed() } // the default timeout is 1 second
+      assertTextEquals("placed")
+  }
+  ```
+
+  Wait for the state the next step needs, not for time: `Thread.sleep` is not allowed. `waitUntil` is Android-only; for
+  `commonTest`, and for when not to use it, read "Loading and race conditions" in
+  [references/screens.md](references/screens.md).
 
 ### 6. Run and prove it
 
